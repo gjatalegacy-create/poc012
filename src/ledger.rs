@@ -1,5 +1,5 @@
 use crate::{SignedIntent, World, ACTION, ACTOR, APPROVED_EPOCH, INVOICE};
-use rusqlite::{params, Connection, OpenFlags, OptionalExtension, Result, TransactionBehavior};
+use rusqlite::{params, Connection, OpenFlags, Result, TransactionBehavior};
 use std::{path::Path, time::Duration};
 
 #[derive(Debug, Eq, PartialEq)]
@@ -14,6 +14,7 @@ pub enum Outcome {
     PolicyDenied,
     InvalidIntent,
     KeyConflict,
+    InconsistentEvidence,
 }
 
 pub struct Ledger(Connection);
@@ -46,29 +47,64 @@ fn authenticated(db: &Connection, intent: &SignedIntent) -> Result<bool> {
         && intent.action == ACTION)
 }
 
-// The signed proposal and both durable records must agree before returning historical evidence.
+// Read the pair from a single database snapshot, including an effect whose permit is missing.
 fn read_receipt(db: &Connection, intent: &SignedIntent) -> Result<Option<Outcome>> {
-    let binding = db
-        .query_row(
-            "SELECT p.binding, e.binding FROM permits p
-         LEFT JOIN effects e ON e.op=p.op WHERE p.op=?1",
-            [&intent.key],
-            |r| Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Option<Vec<u8>>>(1)?)),
-        )
-        .optional()?;
-    match binding {
-        None => Ok(None),
-        Some((saved, effect)) => {
-            if effect.as_deref() != Some(saved.as_slice()) {
-                return Err(rusqlite::Error::InvalidQuery);
+    db.query_row(
+        "SELECT p.op IS NOT NULL, e.op IS NOT NULL, p.binding, e.binding,
+                e.invoice, e.version, e.cents, e.epoch
+         FROM (SELECT ?1 AS op) wanted
+         LEFT JOIN permits p ON p.op=wanted.op
+         LEFT JOIN effects e ON e.op=wanted.op",
+        [&intent.key],
+        |row| {
+            match (row.get::<_, bool>(0)?, row.get::<_, bool>(1)?) {
+                (false, false) => return Ok(None),
+                (true, true) => {}
+                _ => return Ok(Some(Outcome::InconsistentEvidence)),
             }
-            Ok(Some(if saved.as_slice() == intent.binding() {
+            let permit: Vec<u8> = row.get(2)?;
+            let effect: Vec<u8> = row.get(3)?;
+            let invoice: String = row.get(4)?;
+            let committed = World {
+                version: row.get(5)?,
+                status: "PENDING_REVIEW".into(),
+                cents: row.get(6)?,
+                epoch: row.get(7)?,
+                enabled: true,
+            };
+            if permit != effect
+                || invoice != INVOICE
+                || committed.version < 0
+                || committed.epoch != APPROVED_EPOCH
+                || !committed.eligible()
+            {
+                return Ok(Some(Outcome::InconsistentEvidence));
+            }
+
+            // Rebuild the unsigned commitment from the stored execution facts. Status and
+            // scope are invariants of a valid commit in this schema. The caller's original
+            // signature has already been checked independently against the trusted issuer.
+            let historical_binding = SignedIntent {
+                key: intent.key.clone(),
+                actor: ACTOR.into(),
+                action: ACTION.into(),
+                invoice,
+                version: committed.version,
+                epoch: committed.epoch,
+                state_digest: committed.digest(),
+                signature: Vec::new(),
+            }
+            .binding();
+            let decision = if historical_binding.as_slice() != permit {
+                Outcome::InconsistentEvidence
+            } else if historical_binding == intent.binding() {
                 Outcome::Confirmed
             } else {
                 Outcome::KeyConflict
-            }))
-        }
-    }
+            };
+            Ok(Some(decision))
+        },
+    )
 }
 
 impl Ledger {

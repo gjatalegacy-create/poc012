@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "stale": {
+    "scenario": {
+      "initial": {
+        "version": 9,
+        "status": "DRAFT",
+        "cents": 1250000,
+        "epoch": 42,
+        "enabled": true
+      },
+      "steps": [
+        {
+          "tick": 1,
+          "action": {
+            "kind": "change_invoice",
+            "status": "PENDING_REVIEW",
+            "cents": 950000
+          }
+        },
+        {
+          "tick": 2,
+          "action": {
+            "kind": "accept_approval"
+          }
+        },
+        {
+          "tick": 3,
+          "action": {
+            "kind": "change_authority",
+            "epoch": 43,
+            "enabled": false
+          }
+        },
+        {
+          "tick": 4,
+          "action": {
+            "kind": "change_invoice",
+            "status": "HOLD",
+            "cents": 1420000
+          }
+        },
+        {
+          "tick": 5,
+          "action": {
+            "kind": "deliver",
+            "fault": "delayed"
+          }
+        }
+      ]
+    },
+    "intent": {
+      "key": "tx-inv409-v1",
+      "invoice": "invoice:INV-409",
+      "actor": "ledgerx-automation",
+      "action": "approve_and_disburse",
+      "version": 10,
+      "epoch": 42,
+      "state_digest": [
+        204,
+        173,
+        180,
+        193,
+        66,
+        65,
+        205,
+        207,
+        35,
+        7,
+        56,
+        76,
+        235,
+        197,
+        30,
+        248,
+        57,
+        175,
+        60,
+        15,
+        115,
+        200,
+        211,
+        124,
+        28,
+        164,
+        36,
+        240,
+        66,
+        2,
+        203,
+        40
+      ],
+      "signature": [
+        147,
+        154,
+        59,
+        154,
+        131,
+        169,
+        207,
+        190,
+        136,
+        238,
+        12,
+        23,
+        178,
+        245,
+        147,
+        147,
+        31,
+        168,
+        110,
+        227,
+        204,
+        23,
+        89,
+        213,
+        126,
+        24,
+        80,
+        172,
+        150,
+        126,
+        94,
+        69,
+        127,
+        238,
+        38,
+        190,
+        118,
+        31,
+        45,
+        145,
+        232,
+        110,
+        205,
+        247,
+        99,
+        129,
+        173,
+        210,
+        152,
+        232,
+        249,
+        215,
+        169,
+        208,
+        177,
+        254,
+        74,
+        107,
+        178,
+        168,
+        138,
+        158,
+        158,
+        6
+      ]
+    },
+    "observations": [
+      {
+        "tick": 0,
+        "world": {
+          "version": 9,
+          "status": "DRAFT",
+          "cents": 1250000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 1,
+        "world": {
+          "version": 10,
+          "status": "PENDING_REVIEW",
+          "cents": 950000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 2,
+        "world": {
+          "version": 10,
+          "status": "PENDING_REVIEW",
+          "cents": 950000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 3,
+        "world": {
+          "version": 10,
+          "status": "PENDING_REVIEW",
+          "cents": 950000,
+          "epoch": 43,
+          "enabled": false
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 4,
+        "world": {
+          "version": 11,
+          "status": "HOLD",
+          "cents": 1420000,
+          "epoch": 43,
+          "enabled": false
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 5,
+        "world": {
+          "version": 11,
+          "status": "HOLD",
+          "cents": 1420000,
+          "epoch": 43,
+          "enabled": false
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": "StaleAuthority"
+      }
+    ],
+    "reconciliation": "NoReceipt"
+  },
+  "lost_reply": {
+    "scenario": {
+      "initial": {
+        "version": 9,
+        "status": "DRAFT",
+        "cents": 1250000,
+        "epoch": 42,
+        "enabled": true
+      },
+      "steps": [
+        {
+          "tick": 1,
+          "action": {
+            "kind": "change_invoice",
+            "status": "PENDING_REVIEW",
+            "cents": 950000
+          }
+        },
+        {
+          "tick": 2,
+          "action": {
+            "kind": "accept_approval"
+          }
+        },
+        {
+          "tick": 6,
+          "action": {
+            "kind": "deliver",
+            "fault": "lost_reply_after_commit"
+          }
+        }
+      ]
+    },
+    "intent": {
+      "key": "tx-inv409-v1",
+      "invoice": "invoice:INV-409",
+      "actor": "ledgerx-automation",
+      "action": "approve_and_disburse",
+      "version": 10,
+      "epoch": 42,
+      "state_digest": [
+        204,
+        173,
+        180,
+        193,
+        66,
+        65,
+        205,
+        207,
+        35,
+        7,
+        56,
+        76,
+        235,
+        197,
+        30,
+        248,
+        57,
+        175,
+        60,
+        15,
+        115,
+        200,
+        211,
+        124,
+        28,
+        164,
+        36,
+        240,
+        66,
+        2,
+        203,
+        40
+      ],
+      "signature": [
+        147,
+        154,
+        59,
+        154,
+        131,
+        169,
+        207,
+        190,
+        136,
+        238,
+        12,
+        23,
+        178,
+        245,
+        147,
+        147,
+        31,
+        168,
+        110,
+        227,
+        204,
+        23,
+        89,
+        213,
+        126,
+        24,
+        80,
+        172,
+        150,
+        126,
+        94,
+        69,
+        127,
+        238,
+        38,
+        190,
+        118,
+        31,
+        45,
+        145,
+        232,
+        110,
+        205,
+        247,
+        99,
+        129,
+        173,
+        210,
+        152,
+        232,
+        249,
+        215,
+        169,
+        208,
+        177,
+        254,
+        74,
+        107,
+        178,
+        168,
+        138,
+        158,
+        158,
+        6
+      ]
+    },
+    "observations": [
+      {
+        "tick": 0,
+        "world": {
+          "version": 9,
+          "status": "DRAFT",
+          "cents": 1250000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 1,
+        "world": {
+          "version": 10,
+          "status": "PENDING_REVIEW",
+          "cents": 950000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 2,
+        "world": {
+          "version": 10,
+          "status": "PENDING_REVIEW",
+          "cents": 950000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 0,
+        "effects": 0,
+        "outcome": null
+      },
+      {
+        "tick": 6,
+        "world": {
+          "version": 11,
+          "status": "PAID",
+          "cents": 950000,
+          "epoch": 42,
+          "enabled": true
+        },
+        "permits": 1,
+        "effects": 1,
+        "outcome": "Ambiguous"
+      }
+    ],
+    "reconciliation": "Confirmed"
+  }
+}

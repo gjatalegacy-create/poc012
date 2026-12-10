@@ -1,4 +1,5 @@
-use poc012::{ApprovalIssuer, Ledger, Outcome, SignedIntent, World, APPROVED_EPOCH, INVOICE};
+mod replay;
+use poc012::{Ledger, Outcome, SignedIntent};
 use serde_json::{json, Value};
 use std::{env, error::Error, fs, io, path::Path, process::ExitCode};
 
@@ -17,92 +18,6 @@ fn require(ok: bool, message: &str) -> Run<()> {
     } else {
         Err(io::Error::other(message).into())
     }
-}
-
-fn issue(base: &Path, case: &str) -> Run<(Ledger, SignedIntent)> {
-    // Public fixture key only, so two clean runs produce identical signatures and traces.
-    let issuer = ApprovalIssuer::from_seed(&[12; 32]);
-    let initial = World {
-        version: 9,
-        status: "DRAFT".into(),
-        cents: 1_250_000,
-        epoch: APPROVED_EPOCH,
-        enabled: true,
-    };
-    let mut ledger = Ledger::create(
-        &base.join(format!("{case}.sqlite")),
-        &initial,
-        &issuer.public_key(),
-    )?;
-    emit(
-        case,
-        0,
-        "initial",
-        json!({"invoice":INVOICE,"world":initial}),
-    );
-    ledger.change_invoice("PENDING_REVIEW", 950_000)?;
-    let observed = ledger.world()?;
-    emit(case, 1, "observed", json!(observed));
-    let intent = issuer
-        .approve("tx-inv409-v1", &observed)
-        .map_err(io::Error::other)?;
-    fs::write(
-        base.join(format!("{case}-intent.json")),
-        serde_json::to_vec_pretty(&intent)?,
-    )?;
-    emit(
-        case,
-        2,
-        "approved",
-        json!({"key":intent.key,"revision":intent.version,"binding":format!("{:x}",sha2::digest::Output::<sha2::Sha256>::from(intent.binding()))}),
-    );
-    Ok((ledger, intent))
-}
-
-fn run(base: &Path) -> Run<()> {
-    fs::create_dir(base)?;
-    let (mut stale, approval) = issue(base, "stale")?;
-    stale.change_authority(43, false)?;
-    emit(
-        "stale",
-        3,
-        "authority_changed",
-        json!({"epoch":43,"enabled":false}),
-    );
-    stale.change_invoice("HOLD", 1_420_000)?;
-    emit("stale", 4, "invoice_changed", json!(stale.world()?));
-    let denied = stale.execute(&approval, false)?;
-    require(
-        denied == Outcome::StaleAuthority && stale.counts()? == (0, 0),
-        "revoked approval must have zero effects",
-    )?;
-    emit(
-        "stale",
-        5,
-        "delayed_delivery",
-        json!({"outcome":format!("{denied:?}"),"permits":0,"effects":0}),
-    );
-
-    let (mut live, approval) = issue(base, "lost_reply")?;
-    let lost = live.execute(&approval, true)?;
-    require(
-        lost == Outcome::Ambiguous && live.counts()? == (1, 1),
-        "lost response must leave a single committed record",
-    )?;
-    emit(
-        "lost_reply",
-        6,
-        "response_lost_after_commit",
-        json!({"caller":format!("{lost:?}")}),
-    );
-    let (permits, effects) = live.counts()?;
-    emit(
-        "lost_reply",
-        6,
-        "ledger_observation",
-        json!({"permits":permits,"effects":effects,"world":live.world()?}),
-    );
-    Ok(())
 }
 
 fn recover(base: &Path) -> Run<()> {
@@ -132,9 +47,10 @@ fn recover(base: &Path) -> Run<()> {
 fn cli() -> Run<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
-        [op, path] if op == "run" => run(Path::new(path)),
+        [op, path] if op == "run" => replay::record(Path::new(path)),
         [op, path] if op == "recover" => recover(Path::new(path)),
-        _ => Err("usage: poc012 run <new-directory> | poc012 recover <existing-directory>".into()),
+        [op, capture, path] if op == "replay" => replay::replay(Path::new(capture), Path::new(path)),
+        _ => Err("usage: poc012 run <new-directory> | recover <existing-directory> | replay <capture.json> <new-directory>".into()),
     }
 }
 

@@ -4,18 +4,22 @@ Një faturë u miratua kur vlente 9 500,00 dhe ishte në shqyrtim. Kur kërkesa 
 
 Ky PoC i pavarur në Rust përdor një faturë fiktive, një lëshues miratimesh Ed25519 dhe një regjistër lokal SQLite që përfaqëson LedgerX. Skenari vjen nga dokumenti *Edge Case – Stale-State Execution After Approval* i dhënë për këtë projekt. Çelësi i nënshkrimit është një fixture publike për rezultate të përsëritshme. Kufiri i provës është një regjistër i vetëm transaksional. Një shërbim i jashtëm pagese do të duhej të siguronte dhe të provonte kontratën e vet në pikën e shkrimit.
 
+**Rezultati i riverifikimit.** PoC012 kontrollon gjendjen në çastin e shkrimit dhe rindërton dëftesën nga faktet e regjistruara. Modeli i pavarur provoi të 480 historitë e përcaktuara, me 2 400 krahasime pas hapave. Testet në disk verifikojnë edhe ndalimin e procesit dhe rikuperimin. [Formulat, premisat dhe provat](MODEL.md)
+
 ## Riprodhimi
 
 Kërkohen Rust/Cargo dhe një toolchain C kompatibël me hostin për ndërtimin e SQLite të përfshirë. Në Windows kjo kopje është provuar me targetin GNU. Brenda dosjes së projektit ekzekuto:
 
 ```powershell
 cargo build --locked
-cargo test --locked
+cargo test --locked --all-targets
 cargo run --locked -- run run-01
 cargo run --locked -- recover run-01
+cargo run --locked -- replay run-01/capture.json run-02
+cargo run --locked --example check_model
 ```
 
-`run` kërkon një dosje të re. Krijon dy baza SQLite dhe ruan miratimin origjinal të secilës provë në JSON. `recover` nis një proces tjetër, lexon miratimet e ruajtura dhe hap bazat vetëm për lexim. Dalja është JSONL me kohë logjike. Për ta përsëritur nga zero, zgjidh p.sh. `run-02`. Pas shkarkimit të varësive të fiksuara në `Cargo.lock`, mund të shtosh `--offline` pas `--locked`.
+`run` kërkon një dosje të re. Krijon dy baza SQLite dhe ruan miratimin origjinal të secilës provë në JSON. `recover` nis një proces tjetër, lexon miratimet e ruajtura dhe hap bazat vetëm për lexim. Dalja është JSONL me kohë logjike. Komanda `replay` lexon kapjen e ruajtur me miratimin origjinal. Ajo rikrijon eksperimentin dhe kontrollon çdo vëzhgim në një dosje të re. Nëse kapja dështon në verifikim, dosja e daljes mund të përmbajë një eksperiment të pjesshëm. Për ta përsëritur nga zero, zgjidh një emër dosjeje të papërdorur. Pas shkarkimit të varësive të fiksuara në `Cargo.lock`, mund të shtosh `--offline` pas `--locked`.
 
 Në Windows x64 mund ta lexosh menjëherë dëftesën e provës së përfshirë duke ekzekutuar komandën e mëposhtme nga kjo dosje. Programi hap dy bazat vetëm për lexim.
 

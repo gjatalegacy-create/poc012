@@ -1,10 +1,31 @@
 {
   "platform": "Windows x86_64 GNU",
-  "build": "cargo build --release --locked --offline",
-  "tests": "cargo test --locked --offline --all-targets",
-  "matched_fresh_run_and_recovery": true,
-  "release_binary_sha256": "265C146EC69A86B9A556176FAE4CB1B7BB515EE4910A943E98588C610329E4A1",
-  "lock_sha256": "CCA813F5B184A098EE57569250EBA051C4A6B37DC85E194361D320E43CBA002A",
-  "run_trace_sha256": "B5F19438E74D696B958F9C18C45DF591EB78D69997DF0A8C8066C07485BE00A7",
-  "recovery_trace_sha256": "02E4E87EB20C808C452F4A831885B0EADB6688C05AD28262AC01E73037196C4B"
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+  "baseline_tests": 13,
+  "debug_tests": 20,
+  "release_tests": 20,
+  "locked_offline": true,
+  "warnings_denied": true,
+  "original_fixture_readback_verified": true,
+  "captured_input_replay_matched": true,
+  "model": {
+    "event_orders": 120,
+    "histories": 480,
+    "loss_masks": 4,
+    "model": "one_invoice_five_events_v1",
+    "one_effect": 240,
+    "transitions": 2400,
+    "zero_effects": 240
+  },
+  "sha256": {
+    "Cargo.lock": "cca813f5b184a098ee57569250eba051c4a6b37dc85e194361d320e43cba002a",
+    "bin/poc012.exe": "660a4afcf5a407dfa0b45fd2c7d5eebf0447b160d54cd9864e2cec7e7a8de8ee",
+    "evidence/fixture/capture.json": "fb9e0f395b62d07d65d7c59c48adc681b98840e999c1766b2a14d8e543357dd2",
+    "evidence/model.json": "d685ea80e85bd84a2d55e2a2ce7facb76e758c619744ade0b3f40436e55533c9",
+    "evidence/run.jsonl": "b5f19438e74d696b958f9c18c45df591eb78d69997df0a8c8066c07485be00a7",
+    "evidence/recover.jsonl": "02e4e87eb20c808c452f4a831885b0eadb6688c05ad28262ac01e73037196c4b",
+    "evidence/cargo-test.txt": "627d913ca64c089a29900334928d16a23411994977beff490822475107bd46a9",
+    "evidence/cargo-release-test.txt": "63f525dbfb7b90ec23d0365af5b46c6ff062465f35be0c0da6e58542bf035c96"
+  }
 }
