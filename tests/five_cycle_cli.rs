@@ -199,3 +199,59 @@ fn replay_rejects_altered_checkpoint_sensor_input_and_approval() {
     fs::write(&approval, &approval_bytes).unwrap();
     success(replay(&original, &scratch.0.join("restored")));
 }
+
+#[test]
+fn replay_requires_the_original_invoice_databases_and_their_receipts() {
+    use poc012::{ApprovalIssuer, Ledger};
+    let scratch = Scratch::new();
+    let original = scratch.0.join("original");
+    success(record(&original));
+    let stale = original.join("stale.sqlite");
+    let paid = original.join("lost_reply.sqlite");
+    let stale_bytes = fs::read(&stale).unwrap();
+    let paid_bytes = fs::read(&paid).unwrap();
+    let mut unreported = Vec::new();
+    let mut expect_failure = |case: &'static str| {
+        let before = inventory(&original);
+        let response = replay(&original, &scratch.0.join(case));
+        assert_eq!(
+            before,
+            inventory(&original),
+            "{case} modified source evidence"
+        );
+        if response.status.success() {
+            unreported.push(case);
+        }
+    };
+    for (name, path, bytes) in [
+        ("missing-stale-db", &stale, &stale_bytes),
+        ("missing-paid-db", &paid, &paid_bytes),
+    ] {
+        fs::remove_file(path).unwrap();
+        expect_failure(name);
+        fs::write(path, bytes).unwrap();
+    }
+
+    // The absence of an effect can still belong to a different invoice revision.
+    let world = Ledger::open_readonly(&stale).unwrap().world().unwrap();
+    Ledger::open(&stale)
+        .unwrap()
+        .change_invoice("HOLD", world.cents + 1)
+        .unwrap();
+    expect_failure("stale-world-differs");
+    fs::write(&stale, &stale_bytes).unwrap();
+
+    // The same empty result and invoice state must be owned by the trusted issuer.
+    let other = ApprovalIssuer::from_seed(&[37; 32]);
+    fs::remove_file(&stale).unwrap();
+    drop(Ledger::create(&stale, &world, &other.public_key()).unwrap());
+    expect_failure("unrelated-issuer");
+    fs::write(&stale, &stale_bytes).unwrap();
+
+    // Each leg needs its own durable outcome when the gateway reply is lost.
+    fs::copy(&stale, &paid).unwrap();
+    expect_failure("paid-receipt-absent");
+    fs::write(&paid, &paid_bytes).unwrap();
+    success(replay(&original, &scratch.0.join("restored")));
+    assert!(unreported.is_empty(), "replay accepted {unreported:?}");
+}

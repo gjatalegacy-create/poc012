@@ -2,8 +2,8 @@
   "platform": "Windows x86_64 GNU",
   "baseline": "cbc6c64a0e07e4192869c592ff929f940736eb42",
   "baseline_tests": 20,
-  "debug_tests": 31,
-  "release_tests": 31,
+  "debug_tests": 34,
+  "release_tests": 34,
   "locked_offline": true,
   "clippy_warnings_denied": true,
   "source_type": "synthetic controller and invoice fixture",
@@ -11,12 +11,12 @@
   "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
   "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
   "sha256": {
-    "bin/poc012-cycles.exe": "ac2f70873b86f78d1e469cb2c8f23256ca427a51c66abfcbdb49bed8d621d3ab",
+    "bin/poc012-cycles.exe": "3dce072de95d7e9be4d9290d035205305fea58daaf29574d26127c09985a8328",
     "Cargo.lock": "cca813f5b184a098ee57569250eba051c4a6b37dc85e194361d320e43cba002a",
     "fixtures/five-cycles.json": "9b62c0b752999cf75286cbdbffb8969f469d6e3a570fdf9e2bcb2239ddfe172c",
     "evidence/five-cycles/jaccard-benchmark.json": "034e9d233ecab718a41104dee4cfb75d7dda8a47778c34da4c5572bdb82847da",
-    "evidence/five-cycles/test-debug.txt": "c9d5b5e8c44663c4b41d6f1e2d087c6a7b6bcdd1ffd981917c3ff39a1fb66f2b",
-    "evidence/five-cycles/test-release.txt": "de5d17bc63edd799a05e1096031896af8c21591da515a4060fad60bf09f642b6",
+    "evidence/five-cycles/test-debug.txt": "9b2ea48ae93df883087f538d7a1dddbb9fa74c28b50bed42ab5313c9a4b613bd",
+    "evidence/five-cycles/test-release.txt": "7e14b16340f33eb0cb071d57d2e8439218906bc14403a72ff06799e015b8dede",
     "evidence/five-cycles/recorded/approval.json": "3e814ef690c966d42298d67e3d7894bed6b4a826829bb41fefd550d7111f42b3",
     "evidence/five-cycles/recorded/history-1.json": "b7e2e657a03989600ba33eb58dcb696bfa361f893ec182fae48f3a0dbc6bfd81",
     "evidence/five-cycles/recorded/history-2.json": "2287e7b2cbfccd9fd8005dab8c1c5ed89257e18302ff6fb19c04f6a60cb5f1b4",
@@ -27,5 +27,8 @@
     "evidence/five-cycles/recorded/lost_reply.sqlite": "ba67d31cc71072bc8c2d0394294325aed632880cd3b2e74c226e027db17123d7",
     "evidence/five-cycles/recorded/stale.sqlite": "1fc97fd2ba94e273b0dc786772d00750a017ebdcd3418b7c07d855810f8b62dc",
     "evidence/five-cycles/recorded/trace.jsonl": "4d60f3a9953fe25851d05b2bc540a48a4b4f47ed40041191dd2181f702d47e27"
-  }
+  },
+  "recheck_of_commit": "f3cae7f1d463cb430a16b9b388f1fd3ef1af0211",
+  "original_ledger_snapshots_verified": true,
+  "controller_mode_continuity_verified": true
 }

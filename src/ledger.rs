@@ -17,6 +17,13 @@ pub enum Outcome {
     InconsistentEvidence,
 }
 
+#[derive(Debug, Eq, PartialEq)]
+pub struct ReceiptSnapshot {
+    pub receipt: Outcome,
+    pub counts: (i64, i64),
+    pub world: World,
+}
+
 pub struct Ledger(Connection);
 
 fn read_world(db: &Connection) -> Result<World> {
@@ -107,6 +114,21 @@ fn read_receipt(db: &Connection, intent: &SignedIntent) -> Result<Option<Outcome
     )
 }
 
+fn counts(db: &Connection) -> Result<(i64, i64)> {
+    db.query_row(
+        "SELECT (SELECT count(*) FROM permits),(SELECT count(*) FROM effects)",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )
+}
+
+fn reconcile(db: &Connection, intent: &SignedIntent) -> Result<Outcome> {
+    if !authenticated(db, intent)? {
+        return Ok(Outcome::InvalidIntent);
+    }
+    Ok(read_receipt(db, intent)?.unwrap_or(Outcome::NoReceipt))
+}
+
 impl Ledger {
     pub fn create(path: &Path, world: &World, public_key: &[u8]) -> Result<Self> {
         let mut db = Connection::open(path)?;
@@ -182,11 +204,7 @@ impl Ledger {
     }
 
     pub fn counts(&self) -> Result<(i64, i64)> {
-        self.0.query_row(
-            "SELECT (SELECT count(*) FROM permits),(SELECT count(*) FROM effects)",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
+        counts(&self.0)
     }
 
     pub fn execute(&mut self, intent: &SignedIntent, lose_reply: bool) -> Result<Outcome> {
@@ -247,9 +265,20 @@ impl Ledger {
     }
 
     pub fn reconcile(&self, intent: &SignedIntent) -> Result<Outcome> {
-        if !authenticated(&self.0, intent)? {
-            return Ok(Outcome::InvalidIntent);
-        }
-        Ok(read_receipt(&self.0, intent)?.unwrap_or(Outcome::NoReceipt))
+        reconcile(&self.0, intent)
+    }
+
+    /// Read the receipt, both counters and the final invoice from one database snapshot.
+    pub fn receipt_snapshot(&mut self, intent: &SignedIntent) -> Result<ReceiptSnapshot> {
+        let tx = self
+            .0
+            .transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let snapshot = ReceiptSnapshot {
+            receipt: reconcile(&tx, intent)?,
+            counts: counts(&tx)?,
+            world: read_world(&tx)?,
+        };
+        tx.commit()?;
+        Ok(snapshot)
     }
 }

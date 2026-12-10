@@ -108,12 +108,30 @@ impl Invoices {
                 let approval = self.approval.as_ref().ok_or("missing original approval")?;
                 let stale = self.stale.execute(approval, false)?;
                 let lost = self.alternate.execute(approval, true)?;
-                let stale_db = Ledger::open_readonly(&base.join("stale.sqlite"))?;
-                let paid_db = Ledger::open_readonly(&base.join("lost_reply.sqlite"))?;
-                let absent = stale_db.reconcile(approval)?;
-                let recovered = paid_db.reconcile(approval)?;
-                let stale_counts = stale_db.counts()?;
-                let paid_counts = paid_db.counts()?;
+                let snapshots = |dir: &Path| -> Run<_> {
+                    let mut stale_db = Ledger::open_readonly(&dir.join("stale.sqlite"))?;
+                    let mut paid_db = Ledger::open_readonly(&dir.join("lost_reply.sqlite"))?;
+                    Ok((
+                        stale_db.receipt_snapshot(approval)?,
+                        paid_db.receipt_snapshot(approval)?,
+                    ))
+                };
+                let (stale_snapshot, paid_snapshot) = snapshots(base)?;
+                if let Some(original) = recorded {
+                    let (original_stale, original_paid) = snapshots(original)?;
+                    check(
+                        original_stale == stale_snapshot,
+                        "recorded stale ledger differs from replay",
+                    )?;
+                    check(
+                        original_paid == paid_snapshot,
+                        "recorded lost-reply ledger differs from replay",
+                    )?;
+                }
+                let absent = stale_snapshot.receipt;
+                let recovered = paid_snapshot.receipt;
+                let stale_counts = stale_snapshot.counts;
+                let paid_counts = paid_snapshot.counts;
                 check(
                     stale == Outcome::StaleAuthority
                         && lost == Outcome::Ambiguous

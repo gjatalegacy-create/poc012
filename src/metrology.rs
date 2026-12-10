@@ -38,11 +38,15 @@ impl Window {
         self.start_ms <= time && time < self.end_ms
     }
 
-    fn accepts(&self, sample: &Sample) -> bool {
+    fn well_formed(&self) -> bool {
         !self.context.asset.trim().is_empty()
             && !self.context.revision.trim().is_empty()
             && self.mode_since_ms <= self.start_ms
             && self.start_ms < self.end_ms
+    }
+
+    fn accepts(&self, sample: &Sample) -> bool {
+        self.well_formed()
             && sample.context == self.context
             && sample.arrival_ms >= self.start_ms
             && sample.controller_cycle.is_none_or(|id| id == self.cycle)
@@ -112,6 +116,25 @@ pub fn attribute(windows: &[Window], sample: Sample) -> Result<Evidence, &'stati
                 || (w.start_ms < selected.end_ms && selected.start_ms < w.end_ms))
     }) {
         return Err("controller windows conflict");
+    }
+    let mut predecessors = windows.iter().filter(|w| {
+        w.context.asset == selected.context.asset
+            && w.well_formed()
+            && w.end_ms <= selected.start_ms
+    });
+    if let Some(previous) = predecessors.clone().max_by_key(|w| w.end_ms) {
+        if predecessors.any(|w| w.end_ms == previous.end_ms && !std::ptr::eq(w, previous)) {
+            return Err("controller predecessor is ambiguous");
+        }
+        let same_mode = previous.context.mode == selected.context.mode;
+        let same_run = same_mode && previous.mode_since_ms == selected.mode_since_ms;
+        // At the half-open boundary a change of mode can start immediately.
+        // A restart of the same mode needs an unobserved interval between runs.
+        let new_run = selected.mode_since_ms >= previous.end_ms
+            && (!same_mode || previous.end_ms < selected.start_ms);
+        if !(same_run || new_run) {
+            return Err("mode onset contradicts preceding controller window");
+        }
     }
     Ok(Evidence {
         cycle: selected.cycle,
@@ -324,6 +347,58 @@ mod tests {
             .unwrap()
             .observed(1040));
         assert_eq!(expected_pa(Mode::Startup, u64::MAX), 2000);
+    }
+
+    #[test]
+    fn mode_onset_agrees_with_the_previous_observation_of_the_same_asset() {
+        let previous = window(1, 1000, Mode::Startup); // [1000,1100), started at 900
+        let cases = [
+            (1100, Mode::Startup, 900, true), // firmware update in continuous startup
+            (1100, Mode::Startup, 1100, false), // resets continuous startup
+            (1100, Mode::Steady, 1099, false), // contradicts startup at 1099
+            (1100, Mode::Steady, 1100, true),
+            (1200, Mode::Startup, 900, true), // same mode could persist across the gap
+            (1200, Mode::Startup, 1099, false),
+            (1200, Mode::Startup, 1150, true), // could have restarted inside the gap
+            (1200, Mode::Steady, 1099, false),
+            (1200, Mode::Steady, 1100, true),
+            (1200, Mode::Steady, 1150, true),
+        ];
+        for (start, mode, onset, expected) in cases {
+            let mut current = window(4, start, mode);
+            current.mode_since_ms = onset;
+            current.context.revision = "beta".into();
+            let mut unrelated = window(3, 1050, Mode::Steady);
+            unrelated.context.asset = "another-pump".into();
+            let mut older = window(2, 800, Mode::Steady);
+            let sample = reading(&current, start + 10, start + 15);
+            older.mode_since_ms = 750;
+            let windows = [unrelated, current, older, previous.clone()];
+            assert_eq!(
+                attribute(&windows, sample).is_ok(),
+                expected,
+                "window={start} mode={mode:?} onset={onset}"
+            );
+        }
+    }
+
+    #[test]
+    fn conflicting_nearest_predecessors_are_rejected_in_either_order() {
+        let earlier = window(1, 1000, Mode::Startup);
+        let mut conflicting = window(2, 1050, Mode::Steady);
+        conflicting.end_ms = earlier.end_ms;
+        conflicting.mode_since_ms = 1050;
+        let current = window(3, 1100, Mode::Startup);
+        let sample = reading(&current, 1110, 1115);
+        let orders = [
+            [earlier.clone(), conflicting.clone(), current.clone()],
+            [conflicting, earlier, current],
+        ];
+        assert_eq!(
+            orders.map(|schedule| attribute(&schedule, sample.clone()).is_ok()),
+            [false, false],
+            "equally recent contradictory intervals cannot provide a unique predecessor"
+        );
     }
 
     #[test]
