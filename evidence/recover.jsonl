@@ -1,0 +1,2 @@
+{"case":"stale","data":{"effects":0,"outcome":"NoReceipt","permits":0},"event":"read_only_reconciliation","tick":7}
+{"case":"lost_reply","data":{"effects":1,"outcome":"Confirmed","permits":1},"event":"read_only_reconciliation","tick":7}

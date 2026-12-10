@@ -1,0 +1,10 @@
+{
+  "platform": "Windows x86_64 GNU",
+  "build": "cargo build --release --locked --offline",
+  "tests": "cargo test --locked --offline --all-targets",
+  "matched_fresh_run_and_recovery": true,
+  "release_binary_sha256": "265C146EC69A86B9A556176FAE4CB1B7BB515EE4910A943E98588C610329E4A1",
+  "lock_sha256": "CCA813F5B184A098EE57569250EBA051C4A6B37DC85E194361D320E43CBA002A",
+  "run_trace_sha256": "B5F19438E74D696B958F9C18C45DF591EB78D69997DF0A8C8066C07485BE00A7",
+  "recovery_trace_sha256": "02E4E87EB20C808C452F4A831885B0EADB6688C05AD28262AC01E73037196C4B"
+}

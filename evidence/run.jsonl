@@ -1,0 +1,11 @@
+{"case":"stale","data":{"invoice":"invoice:INV-409","world":{"cents":1250000,"enabled":true,"epoch":42,"status":"DRAFT","version":9}},"event":"initial","tick":0}
+{"case":"stale","data":{"cents":950000,"enabled":true,"epoch":42,"status":"PENDING_REVIEW","version":10},"event":"observed","tick":1}
+{"case":"stale","data":{"binding":"ce43f0680ca2e9e4e686c8a0c6a4d826307905575295544b4a65be6320b669a1","key":"tx-inv409-v1","revision":10},"event":"approved","tick":2}
+{"case":"stale","data":{"enabled":false,"epoch":43},"event":"authority_changed","tick":3}
+{"case":"stale","data":{"cents":1420000,"enabled":false,"epoch":43,"status":"HOLD","version":11},"event":"invoice_changed","tick":4}
+{"case":"stale","data":{"effects":0,"outcome":"StaleAuthority","permits":0},"event":"delayed_delivery","tick":5}
+{"case":"lost_reply","data":{"invoice":"invoice:INV-409","world":{"cents":1250000,"enabled":true,"epoch":42,"status":"DRAFT","version":9}},"event":"initial","tick":0}
+{"case":"lost_reply","data":{"cents":950000,"enabled":true,"epoch":42,"status":"PENDING_REVIEW","version":10},"event":"observed","tick":1}
+{"case":"lost_reply","data":{"binding":"ce43f0680ca2e9e4e686c8a0c6a4d826307905575295544b4a65be6320b669a1","key":"tx-inv409-v1","revision":10},"event":"approved","tick":2}
+{"case":"lost_reply","data":{"caller":"Ambiguous"},"event":"response_lost_after_commit","tick":6}
+{"case":"lost_reply","data":{"effects":1,"permits":1,"world":{"cents":950000,"enabled":true,"epoch":42,"status":"PAID","version":11}},"event":"ledger_observation","tick":6}
