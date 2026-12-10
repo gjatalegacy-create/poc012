@@ -51,6 +51,6 @@ Riluajtja merr nga `capture.json` miratimin origjinal, gjendjen fillestare, ndry
 
 ## Burimet e referencës
 
-Dokumenti *Edge Case – Stale-State Execution After Approval*, SHA-256 `34a6b89be51a4bf0dc33a8db93ba4a2cf40119601ff92e0700c939030fa24842`, përcakton T+00–T+06. T+06 është kushtor. Prandaj kontrolli me revokim dhe prova e humbjes pas commit-it nisen nga dy kopje të pavarura të faturës.
+[Mark Kerchenski](https://www.linkedin.com/in/ACoAAFLihdIB8vcdNKq4JzSxsCEMy2ubKnENbMk) është autori i skenarit sipas atribimit të konfirmuar nga Bledar Gjata. Kopja e dhënë e PDF-së nuk përmban emër autori. Dokumenti *Edge Case – Stale-State Execution After Approval*, SHA-256 `34a6b89be51a4bf0dc33a8db93ba4a2cf40119601ff92e0700c939030fa24842`, përcakton T+00–T+06. T+06 është kushtor. Prandaj kontrolli me revokim dhe prova e humbjes pas commit-it nisen nga dy kopje të pavarura të faturës.
 
 Në ESS-MAI, `shadow/src/shadow_gateway.rs::commit_decision` dhe matrica lokale `PHASE_012_REPLAY_IDEMPOTENCY_MATRIX.md` shërbejnë si referenca për pronësinë e vendimit, identitetin dhe rileximin e dëftesës. Në `codex_zvn`, `runtime/shadow/src/process_bridge.rs` kontrollon evidencën ekzistuese dhe `runtime/shadow-contracts/src/negative_asset.rs` dallon dështimin e procesit nga kundërprova ndaj një pohimi. Për faturën, mungesa e përgjigjes është një fakt për komunikimin. Dëftesa jep evidencën e veçantë për efektin. Formalizimi dhe eksperimentet e këtij dokumenti janë të PoC012.
