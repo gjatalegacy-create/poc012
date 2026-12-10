@@ -6,7 +6,45 @@ Ky PoC i pavarur në Rust përdor një faturë fiktive, një lëshues miratimesh
 
 **Rezultati i riverifikimit.** PoC012 kontrollon gjendjen në çastin e shkrimit dhe rindërton dëftesën nga faktet e regjistruara. Modeli i pavarur provoi të 480 historitë e përcaktuara, me 2 400 krahasime pas hapave. Testet në disk verifikojnë edhe ndalimin e procesit dhe rikuperimin. [Formulat, premisat dhe provat](MODEL.md)
 
-## Riprodhimi
+## Replay the five cycles on Windows
+
+Can an old alarm explanation still be used? Can the ledger prove that an approved action happened after the caller lost the reply? PoC012 makes both questions testable in one run. A synthetic pump and a fictional invoice change state over five cycles. The pressure reading informs the alarm review. The invoice owner checks its own authority at the point of writing.
+
+Download and extract the [GitHub source ZIP](https://github.com/gjatalegacy-create/poc012/archive/refs/heads/main.zip), or get the full package from [Hugging Face](https://huggingface.co/datasets/gjata-legacy/ess-mai-poc-012-stale-state-execution). Open PowerShell **in the extracted folder containing `Cargo.toml` and `bin`**. The included Windows x64 executable runs without Rust. Each run writes to a new temporary directory.
+
+```powershell
+$out = Join-Path $env:TEMP ("poc012-" + [guid]::NewGuid().ToString("N"))
+$rows = @(.\bin\poc012-cycles.exe replay .\evidence\five-cycles\recorded $out)
+if ($LASTEXITCODE -ne 0) { throw "Five-cycle replay failed" }
+$cycles = @($rows | ForEach-Object { $_ | ConvertFrom-Json })
+$cycles | Select-Object cycle, proposal_calls | Format-Table -AutoSize
+$cycles[-1].invoice | Select-Object stale, stale_readback, stale_counts, lost, recovered, paid_counts | Format-List
+(Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out 'trace.jsonl')).Hash.ToLowerInvariant()
+```
+
+| Cycle | `proposal_calls` | What to check |
+| --- | ---: | --- |
+| 1 | 1 | First startup observation. A new explanation is reviewed and recorded. |
+| 2 | 0 | The same asset, mode and revision allow reuse. The trace identifies the reading and review from cycle 1. |
+| 3 | 1 | The alarm text is identical. Firmware revision changes from alpha to beta, so it needs a fresh review. |
+| 4 | 1 | The pump is now in steady operation. A separate reading acquired in cycle 3 arrives in cycle 4 and stays attached to cycle 3. |
+| 5 | 1 | The first attempt reports `RequiredHistoryUnavailable` and makes **zero** proposals. The retry verifies the required history and makes one. |
+
+The last record contains two independent invoice outcomes. **Revoked approval** gives `StaleAuthority`, `NoReceipt`, **0 permits and 0 effects**. **Valid approval with a lost reply** gives `Ambiguous` to the caller, then `Confirmed` from the receipt, **1 permit and 1 effect**. The expected SHA-256 of the five-line trace is `4d60f3a9953fe25851d05b2bc540a48a4b4f47ed40041191dd2181f702d47e27`. [Recorded trace](evidence/five-cycles/recorded/trace.jsonl) · [Hashes and test results](evidence/five-cycles/verification.json)
+
+To verify the source, run `cargo build --locked --bins`, `cargo test --locked --all-targets` and `cargo test --release --locked --all-targets`. With dependencies cached, add `--offline`. The verified Windows build passed **34 tests in each profile**. The bounded invoice model covers 480 histories and 2,400 transitions. [Model results](evidence/model.json)
+
+## Proposed contribution and how to review it
+
+We offer these five cycles as a reference case for teams testing whether a prior decision still applies. The alarm text stays fixed. The reviewer can pinpoint the cycle where reuse becomes invalid, trace late data to its origin, and inspect the durable evidence for each invoice outcome. One useful negative control is to omit `lost_reply.sqlite` from a **copy** of the recording. Even though the inputs can regenerate the scenario, replay must exit with an error because the original ledger record is missing. [Integration tests](tests/five_cycle_cli.rs)
+
+This continues two questions in the ESS-MAI series. PoC006 examined when an earlier negative result warrants re-entry. PoC011 examined continuity between authority and evidence. PoC012 gives reviewers the original readings, the review history, the signed approval and both final ledgers to test those boundaries together. [PoC006](https://huggingface.co/datasets/gjata-legacy/ess-mai-poc-006-living-negative-knowledge-verified-reentry) · [PoC011](https://huggingface.co/datasets/gjata-legacy/ess-mai-poc-011-authority-evidence-continuity)
+
+The component ideas have published precedents. OPC UA distinguishes source time, server time and measurement status. HTTP conditional requests check a representation before applying a change. AWS documents request identity and late retries after an uncertain response. Our contribution is the executable comparison and its original evidence. Its scope is a synthetic controller and one transactional SQLite ledger per scenario. [OPC UA Part 4 §7.11](https://reference.opcfoundation.org/specs/OPC-10000-4/7.11) · [RFC 9110 §13.1.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1) · [AWS Builders’ Library](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+
+Independent replications can report the commit, operating system, trace SHA-256, the five proposal counts and both invoice counts. If a result differs, include the first differing cycle and field. [Report a replication on GitHub](https://github.com/gjatalegacy-create/poc012/issues)
+
+## Riprodhimi i skenarit bazë të faturës
 
 Kërkohen Rust/Cargo dhe një toolchain C kompatibël me hostin për ndërtimin e SQLite të përfshirë. Në Windows kjo kopje është provuar me targetin GNU. Brenda dosjes së projektit ekzekuto:
 
