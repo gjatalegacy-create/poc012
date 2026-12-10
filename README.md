@@ -73,3 +73,7 @@ Vetëqeverisja këtu shfaqet kur pronari i regjistrit zbaton kushtet e ekzekutim
 - Rinisjen në proces tjetër, leximin e dëftesës nga disku dhe barazinë bajt për bajt të gjurmëve në dy ekzekutime të freskëta.
 
 [Testet e regjistrit](tests/governance.rs) · [Testi i proceseve të veçanta](tests/cli_replay.rs) · [Rezultati i Cargo](evidence/cargo-test.txt)
+
+## Zgjerimi me pesë cikle
+
+Një kandidat tekstual identik ndiqet përgjatë ndryshimeve të regjimit dhe revizionit të pajisjes. Çdo vendim mund të riluhet kundrejt matjes së burimit, historisë së shqyrtuar dhe dëftesës së faturës. [Specifikimi, formulat dhe komandat](FIVE-CYCLES.md)

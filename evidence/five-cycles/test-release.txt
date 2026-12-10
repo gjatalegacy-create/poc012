@@ -1,0 +1,86 @@
+
+running 10 tests
+test metrology::tests::ambiguous_or_contradictory_controller_metadata_is_rejected ... ok
+test metrology::tests::incompatible_clocks_cannot_establish_age_or_residual ... ok
+test metrology::tests::delayed_and_boundary_samples_use_controller_event_time ... ok
+test history_gate::tests::exact_score_and_review_identity_respect_the_source_contract ... ok
+test metrology::tests::reliable_anomaly_and_absent_or_stale_evidence_are_distinct ... ok
+test domain::tests::amount_boundaries_and_revoked_issuer ... ok
+test metrology::tests::hashes_bind_raw_readings_cycle_time_basis_config_and_model_origin ... ok
+test domain::tests::signed_fields_and_trusted_issuer_are_bound ... ok
+test history_gate::tests::history_preconditions_are_checked_before_any_fresh_pro_callback ... ok
+test history_gate::tests::same_words_require_separate_scope_freshness_and_process_checks ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test fresh_process_recovers_and_two_clean_runs_replay_identically ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+
+running 2 tests
+test five_cycles_continue_one_history_and_replay_the_original_approval ... ok
+test replay_rejects_altered_checkpoint_sensor_input_and_approval ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+
+running 10 tests
+test wrong_issuer_and_changed_signed_fields_are_rejected ... ok
+test disabled_scope_is_checked_independently_of_epoch_and_invoice_version ... ok
+test equally_numbered_snapshots_with_different_amounts_require_fresh_evidence ... ok
+test lost_acknowledgement_is_confirmed_after_reopen_using_the_original_intent ... ok
+test delayed_request_after_revocation_and_hold_has_no_effect ... ok
+test limit_is_inclusive_and_next_cent_is_ineligible ... ok
+test identical_key_for_a_different_signed_snapshot_cannot_claim_the_receipt ... ok
+test effect_storage_error_rolls_back_permit_before_a_clean_retry ... ok
+test returning_to_previous_invoice_values_does_not_revive_old_approval ... ok
+test thirty_two_independent_connections_commit_once_at_the_barrier ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+
+running 1 test
+test same_missing_acknowledgement_has_two_distinct_durable_outcomes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 3 tests
+test authentic_history_remains_readable_after_scope_and_epoch_change ... ok
+test readback_distinguishes_verified_historical_commit_from_absent_record ... ok
+test inconsistent_historical_rows_cannot_confirm_or_infer_absence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+
+running 2 tests
+test replay_uses_the_supplied_valid_approval_and_refuses_existing_destinations ... ok
+test replay_rejects_changed_external_input_invalid_signature_and_false_receipt_checkpoint ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+
+running 1 test
+test all_event_orders_and_delivery_acknowledgements_agree_with_the_oracle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+
+running 1 test
+test firmware_only_similarity_exceeds_the_strict_threshold ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
